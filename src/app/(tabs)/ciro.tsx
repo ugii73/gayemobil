@@ -1,4 +1,5 @@
 import { sales } from '@/data/sales';
+import { Typography } from '@/constants/theme';
 import { getChartMaximum, getRevenueSummary, type RevenuePeriod, type RevenuePoint } from '@/utils/revenue';
 import { SymbolView } from 'expo-symbols';
 import { useEffect, useMemo, useState } from 'react';
@@ -65,7 +66,7 @@ function SalesChart({ points, period }: { points: readonly RevenuePoint[]; perio
 
   return <View style={styles.chartCard}>
     <View style={styles.chartHeader}>
-      <Text style={styles.sectionTitle}>Satış grafiği</Text>
+      <Text style={styles.sectionTitle}>Satış Grafiği</Text>
       <Text style={styles.chartPeriod}>{period === 'daily' ? 'Saatlik' : 'Günlük'} · ₺</Text>
     </View>
     <Animated.View style={[styles.chartBody, { opacity: fade }]}>
@@ -78,7 +79,7 @@ function SalesChart({ points, period }: { points: readonly RevenuePoint[]; perio
           </View>)}</View>
         </View>
         <View style={styles.xAxis}>{points.map((point, index) => {
-          const show = period !== 'monthly' || index === 0 || (index + 1) % 5 === 0 || index === points.length - 1;
+          const show = period !== 'monthly' || index === 0 || (index + 1) % 7 === 0;
           return <Text key={index} style={styles.xLabel} numberOfLines={1}>{show ? point.label : ''}</Text>;
         })}</View>
       </View>
@@ -118,7 +119,7 @@ export default function RevenueScreen() {
           <Text style={styles.cardHint}>Gelir − Gider</Text></View>
       </View>
       <SalesChart points={summary.points} period={period} />
-      <Text style={styles.summaryTitle}>Satış özeti</Text>
+      <Text style={styles.summaryTitle}>Satış Özeti</Text>
       <View style={styles.summaryRow}>
         <View style={styles.summaryCard}><Text style={styles.summaryLabel}>Satış İşlemi</Text><Text style={styles.summaryValue}>{number(summary.transactionCount)}</Text></View>
         <View style={styles.summaryCard}><Text style={styles.summaryLabel}>Ürün Adedi</Text><Text style={styles.summaryValue}>{number(summary.itemCount)}</Text></View>
@@ -131,44 +132,44 @@ export default function RevenueScreen() {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F7F9FC' },
   content: { paddingHorizontal: 17, paddingTop: 23, paddingBottom: 28 },
-  title: { color: INK, fontSize: 30, fontWeight: '800', marginBottom: 13 },
-  segmented: { height: 39, borderRadius: 12, backgroundColor: '#E9EEF6', padding: 3, flexDirection: 'row', alignItems: 'center' },
+  title: { color: INK, ...Typography.pageTitle, marginBottom: 13 },
+  segmented: { height: 43, borderRadius: 12, backgroundColor: '#E9EEF6', padding: 3, flexDirection: 'row', alignItems: 'center' },
   selectionPill: { position: 'absolute', left: 3, top: 3, bottom: 3, borderRadius: 9, backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.95)', shadowColor: '#7292B9', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.16, shadowRadius: 4, elevation: 2, overflow: 'hidden' },
   pillHighlight: { height: 2, marginHorizontal: 11, backgroundColor: 'rgba(255,255,255,0.95)', borderRadius: 2 },
-  segment: { flex: 1, height: 33, alignItems: 'center', justifyContent: 'center' },
-  segmentText: { color: MUTED, fontSize: 12, fontWeight: '500' },
+  segment: { flex: 1, height: 37, alignItems: 'center', justifyContent: 'center' },
+  segmentText: { color: MUTED, fontSize: 14, fontWeight: '600' },
   selectedSegmentText: { color: BLUE, fontWeight: '700' },
   dateRow: { marginTop: 15, marginBottom: 15, flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 20 },
-  dateText: { color: INK, fontSize: 12, flex: 1 },
-  dateAside: { color: MUTED, fontSize: 11 },
-  revenueCard: { backgroundColor: '#FFFFFF', borderColor: '#D9E8FF', borderWidth: 1, borderRadius: 14, paddingHorizontal: 13, paddingTop: 12, paddingBottom: 10, shadowColor: '#3766A8', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.07, shadowRadius: 8, elevation: 2 },
+  dateText: { color: INK, ...Typography.helper, flex: 1 },
+  dateAside: { color: MUTED, ...Typography.helper },
+  revenueCard: { backgroundColor: '#FFFFFF', borderColor: '#D9E8FF', borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, paddingTop: 15, paddingBottom: 14, shadowColor: '#3766A8', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.07, shadowRadius: 8, elevation: 2 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  cardLabel: { color: '#586B86', fontSize: 12 },
-  periodBadge: { color: BLUE, backgroundColor: '#EDF4FF', fontSize: 10, fontWeight: '600', paddingHorizontal: 7, paddingVertical: 4, borderRadius: 5, overflow: 'hidden' },
-  revenueValue: { color: BLUE, fontSize: 28, fontWeight: '800', marginTop: 1 },
-  cardHint: { color: '#77859B', fontSize: 9, marginTop: 4 },
-  financialRow: { flexDirection: 'row', gap: 10, marginTop: 9 },
-  smallCard: { flex: 1, minWidth: 0, backgroundColor: '#FFFFFF', borderRadius: 13, paddingHorizontal: 12, paddingTop: 11, paddingBottom: 10, minHeight: 70 },
-  smallValue: { color: INK, fontSize: 19, fontWeight: '800', marginTop: 6 },
-  chartCard: { backgroundColor: '#FFFFFF', borderRadius: 15, marginTop: 14, paddingHorizontal: 13, paddingTop: 14, paddingBottom: 10 },
+  cardLabel: { color: '#586B86', fontSize: 16, fontWeight: '600' },
+  periodBadge: { color: BLUE, backgroundColor: '#EDF4FF', fontSize: 12, fontWeight: '600', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 5, overflow: 'hidden' },
+  revenueValue: { color: BLUE, ...Typography.primaryAmount, marginTop: 4 },
+  cardHint: { color: '#77859B', ...Typography.helper, marginTop: 5 },
+  financialRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  smallCard: { flex: 1, minWidth: 0, backgroundColor: '#FFFFFF', borderRadius: 13, paddingHorizontal: 12, paddingTop: 13, paddingBottom: 12, minHeight: 102 },
+  smallValue: { color: INK, ...Typography.secondaryAmount, marginTop: 7 },
+  chartCard: { backgroundColor: '#FFFFFF', borderRadius: 15, marginTop: 16, paddingHorizontal: 14, paddingTop: 16, paddingBottom: 12 },
   chartHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sectionTitle: { color: INK, fontSize: 14, fontWeight: '700' },
-  chartPeriod: { color: MUTED, fontSize: 10 },
-  chartBody: { flexDirection: 'row', marginTop: 21, height: 142 },
-  yAxis: { width: 37, height: 112, justifyContent: 'space-between', alignItems: 'flex-end', paddingRight: 5 },
-  axisText: { color: MUTED, fontSize: 9, lineHeight: 11 },
+  sectionTitle: { color: INK, ...Typography.sectionTitle },
+  chartPeriod: { color: MUTED, fontSize: 12 },
+  chartBody: { flexDirection: 'row', marginTop: 20, height: 152 },
+  yAxis: { width: 43, height: 118, justifyContent: 'space-between', alignItems: 'flex-end', paddingRight: 6 },
+  axisText: { color: MUTED, fontSize: 11, lineHeight: 13 },
   plotColumn: { flex: 1, minWidth: 0 },
-  plot: { height: 112 },
+  plot: { height: 118 },
   gridLine: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: '#E8EDF4' },
   bars: { position: 'absolute', left: 2, right: 2, top: 0, bottom: 0, flexDirection: 'row', alignItems: 'flex-end' },
   barSlot: { flex: 1, height: '100%', justifyContent: 'flex-end', alignItems: 'center', minWidth: 0 },
   bar: { width: '52%', maxWidth: 17, minWidth: 2, backgroundColor: BLUE, borderTopLeftRadius: 3, borderTopRightRadius: 3 },
   xAxis: { flexDirection: 'row', marginTop: 7 },
-  xLabel: { flex: 1, minWidth: 0, textAlign: 'center', color: MUTED, fontSize: 8 },
-  emptyChart: { color: MUTED, fontSize: 10, textAlign: 'center', marginTop: -10 },
-  summaryTitle: { color: INK, fontSize: 14, fontWeight: '700', marginTop: 15, marginBottom: 9 },
+  xLabel: { flex: 1, minWidth: 0, textAlign: 'center', color: MUTED, fontSize: 10 },
+  emptyChart: { color: MUTED, ...Typography.helper, textAlign: 'center', marginTop: -8 },
+  summaryTitle: { color: INK, ...Typography.sectionTitle, marginTop: 18, marginBottom: 11 },
   summaryRow: { flexDirection: 'row', gap: 8 },
-  summaryCard: { flex: 1, minWidth: 0, backgroundColor: '#FFFFFF', borderRadius: 12, paddingHorizontal: 9, paddingTop: 9, paddingBottom: 8, minHeight: 50 },
-  summaryLabel: { color: MUTED, fontSize: 9 },
-  summaryValue: { color: INK, fontSize: 17, fontWeight: '800', marginTop: 3 },
+  summaryCard: { flex: 1, minWidth: 0, backgroundColor: '#FFFFFF', borderRadius: 12, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 10, minHeight: 70 },
+  summaryLabel: { color: MUTED, fontSize: 12 },
+  summaryValue: { color: INK, fontSize: 18, fontWeight: '700', marginTop: 5 },
 });

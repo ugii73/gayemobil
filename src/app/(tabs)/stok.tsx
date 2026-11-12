@@ -1,4 +1,5 @@
 import { filterProducts, getStockStatistics, sampleProducts, type Product, type StockFilter } from '@/data/products';
+import { Typography } from '@/constants/theme';
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { memo, useMemo, useState } from 'react';
@@ -112,29 +113,29 @@ export default function StockScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F7F9FC', paddingHorizontal: 16 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 22, paddingBottom: 20, paddingHorizontal: 3 },
-  title: { color: '#080C18', fontSize: 36, fontWeight: '800' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 20, paddingBottom: 17, paddingHorizontal: 3 },
+  title: { color: '#080C18', ...Typography.pageTitle },
   addButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E9ECF3', elevation: 2, shadowColor: '#263B5B', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   searchBox: { height: 46, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, backgroundColor: '#EBEEF5', paddingHorizontal: 16 },
-  searchInput: { flex: 1, minWidth: 0, height: '100%', color: '#111827', fontSize: 15 },
-  statistics: { flexDirection: 'row', gap: 12, marginTop: 18 },
-  statCard: { flex: 1, minWidth: 0, height: 73, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E8ECF4', borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 6 },
-  statLabel: { color: '#171B24', fontSize: 13, textAlign: 'center', paddingHorizontal: 3 },
-  statValue: { color: '#080C18', fontSize: 25, fontWeight: '800' },
-  filters: { flexDirection: 'row', gap: 8, marginTop: 18, marginBottom: 18 },
+  searchInput: { flex: 1, minWidth: 0, height: '100%', color: '#111827', ...Typography.body },
+  statistics: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  statCard: { flex: 1, minWidth: 0, height: 70, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E8ECF4', borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  statLabel: { color: '#171B24', ...Typography.helper, textAlign: 'center', paddingHorizontal: 3 },
+  statValue: { color: '#080C18', fontSize: 23, fontWeight: '700' },
+  filters: { flexDirection: 'row', gap: 8, marginTop: 16, marginBottom: 16 },
   filterButton: { flex: 1, minWidth: 0, height: 39, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E8ECF4', alignItems: 'center', justifyContent: 'center' },
   selectedFilter: { backgroundColor: BLUE, borderColor: BLUE },
-  filterText: { color: '#171B24', fontSize: 13, textAlign: 'center' },
+  filterText: { color: '#171B24', ...Typography.helper, textAlign: 'center' },
   selectedFilterText: { color: '#FFFFFF' },
   list: { flex: 1, minHeight: 0, backgroundColor: '#FFFFFF', borderRadius: 15, borderWidth: 1, borderColor: '#E7EBF2' },
-  productRow: { minHeight: 63, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, gap: 15 },
+  productRow: { minHeight: 66, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 14, gap: 10 },
   productIdentity: { flex: 1, minWidth: 0 },
-  productName: { color: '#080C18', fontSize: 17, fontWeight: '700' },
-  barcode: { color: '#46536D', fontSize: 15, marginTop: 2 },
-  productAmounts: { minWidth: 95, borderLeftWidth: 1, borderLeftColor: '#E3E8F0', paddingLeft: 13, alignItems: 'flex-end' },
-  price: { color: '#080C18', fontSize: 17, fontWeight: '700' },
-  quantity: { color: '#222630', fontSize: 15, marginTop: 2 },
+  productName: { color: '#080C18', ...Typography.productName },
+  barcode: { color: '#46536D', ...Typography.helper, marginTop: 2 },
+  productAmounts: { minWidth: 100, maxWidth: '42%', borderLeftWidth: 1, borderLeftColor: '#E3E8F0', paddingLeft: 10, alignItems: 'flex-end' },
+  price: { color: '#080C18', fontSize: 17, fontWeight: '600' },
+  quantity: { color: '#222630', ...Typography.body, marginTop: 2 },
   separator: { height: 1, backgroundColor: '#EDF0F5', marginHorizontal: 16 },
   emptyList: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
-  emptyText: { color: '#667189', fontSize: 15, textAlign: 'center' },
+  emptyText: { color: '#667189', ...Typography.body, textAlign: 'center' },
 });

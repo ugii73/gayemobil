@@ -61,5 +61,16 @@ export const Spacing = {
   six: 64,
 } as const;
 
+export const Typography = {
+  pageTitle: { fontSize: 30, fontWeight: '700' },
+  sectionTitle: { fontSize: 20, fontWeight: '700' },
+  primaryAmount: { fontSize: 34, fontWeight: '700' },
+  secondaryAmount: { fontSize: 25, fontWeight: '700' },
+  productName: { fontSize: 17, fontWeight: '600' },
+  body: { fontSize: 15, fontWeight: '400' },
+  helper: { fontSize: 13, fontWeight: '400' },
+  navigationLabel: { fontSize: 12, fontWeight: '600' },
+} as const;
+
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
