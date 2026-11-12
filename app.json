@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "stokapp",
+    "name": "STOKAPP",
     "slug": "stokapp",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -25,6 +25,14 @@
     },
     "plugins": [
       "expo-router",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "STOKAPP barkod okutmak için kameranıza erişmek istiyor.",
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
       [
         "expo-splash-screen",
         {
