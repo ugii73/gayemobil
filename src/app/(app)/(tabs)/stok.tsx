@@ -82,9 +82,6 @@ export default function StockScreen() {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <View style={styles.header}>
         <Text style={styles.title}>Stok</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Yeni ürün" style={styles.addButton}>
-          <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} size={29} tintColor="#111827" />
-        </Pressable>
       </View>
 
       <View style={styles.searchBox}>
@@ -166,9 +163,8 @@ export default function StockScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F7F9FC', paddingHorizontal: 16 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 20, paddingBottom: 17, paddingHorizontal: 3 },
+  header: { paddingTop: 20, paddingBottom: 17, paddingHorizontal: 3 },
   title: { color: '#080C18', ...Typography.pageTitle },
-  addButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E9ECF3', elevation: 2, shadowColor: '#263B5B', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   searchBox: { height: 46, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, backgroundColor: '#EBEEF5', paddingHorizontal: 16 },
   searchInput: { flex: 1, minWidth: 0, height: '100%', color: '#111827', ...Typography.body },
   clearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

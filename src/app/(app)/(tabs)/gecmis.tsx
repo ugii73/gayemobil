@@ -1,3 +1,4 @@
+import { Typography } from '@/constants/theme';
 import { useAuth } from '@/contexts/auth-context';
 import { filterHistory, groupHistory, type HistoryDateFilter, type HistorySale, type HistorySection, type HistoryTypeFilter } from '@/data/history';
 import { getHistoryPage } from '@/services/history';
@@ -154,7 +155,6 @@ export default function HistoryScreen() {
 
   return <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
     <View style={styles.header}>
-      <Text style={styles.brand}>STOKAPP</Text>
       <Text style={styles.title}>Geçmiş</Text>
       <Text style={styles.subtitle}>Satış ve stok hareketleri</Text>
       <View style={styles.searchBox}>
@@ -197,9 +197,8 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F7F9FC' },
-  header: { paddingHorizontal: 17, paddingTop: 17 },
-  brand: { color: '#526077', fontSize: 14, fontWeight: '700', letterSpacing: 0.3 },
-  title: { color: '#080C18', fontSize: 35, fontWeight: '800', lineHeight: 42 },
+  header: { paddingHorizontal: 17, paddingTop: 20 },
+  title: { color: '#080C18', ...Typography.pageTitle },
   subtitle: { color: '#59667E', fontSize: 17, marginTop: 1 },
   searchBox: { height: 51, flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: '#FFFFFF', borderColor: '#E1E6EF', borderWidth: 1, borderRadius: 15, paddingHorizontal: 15, marginTop: 18, shadowColor: '#34425C', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 5, elevation: 2 },
   searchInput: { flex: 1, minWidth: 0, height: '100%', color: '#080C18', fontSize: 16 },

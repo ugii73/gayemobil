@@ -51,10 +51,7 @@ export default function ProductDetailScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="Geri" onPress={() => router.back()} style={styles.headerButton}>
           <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} size={27} tintColor="#101622" />
         </Pressable>
-        <Text style={styles.headerTitle}>Ürün Detayı</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Diğer seçenekler" style={styles.headerButton}>
-          <SymbolView name={{ ios: 'ellipsis', android: 'more_horiz', web: 'more_horiz' }} size={27} tintColor="#101622" />
-        </Pressable>
+        <Text pointerEvents="none" style={styles.headerTitle}>Ürün Detayı</Text>
       </View>
 
       {loading ? (
@@ -71,19 +68,6 @@ export default function ProductDetailScreen() {
               <DetailRow label="Kritik Stok" value={`${LOW_STOCK_THRESHOLD} adet`} />
             </View>
           </View>
-
-          <View style={styles.actions}>
-            <Pressable accessibilityRole="button" style={[styles.actionButton, styles.primaryAction]}>
-              <SymbolView name={{ ios: 'square.3.layers.3d', android: 'layers', web: 'layers' }} size={25} tintColor="#FFFFFF" />
-              <Text style={styles.primaryActionText}>Stok Güncelle</Text>
-              <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={22} tintColor="#FFFFFF" />
-            </Pressable>
-            <Pressable accessibilityRole="button" style={[styles.actionButton, styles.secondaryAction]}>
-              <SymbolView name={{ ios: 'tag', android: 'sell', web: 'sell' }} size={25} tintColor="#101622" />
-              <Text style={styles.secondaryActionText}>Fiyat Düzenle</Text>
-              <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={22} tintColor="#101622" />
-            </Pressable>
-          </View>
         </ScrollView>
       ) : (
         <View style={styles.notFound}>
@@ -99,9 +83,9 @@ export default function ProductDetailScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F7F9FC' },
-  header: { height: 78, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  header: { height: 78, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center' },
   headerButton: { width: 42, height: 48, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { color: '#080C18', fontSize: 21, fontWeight: '800' },
+  headerTitle: { position: 'absolute', left: 0, right: 0, textAlign: 'center', color: '#080C18', fontSize: 21, fontWeight: '800' },
   content: { paddingHorizontal: 16, paddingTop: 18, paddingBottom: 30 },
   card: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E7EBF2', borderRadius: 16, paddingHorizontal: 19, paddingTop: 14, paddingBottom: 8 },
   productName: { color: '#080C18', fontSize: 22, fontWeight: '800' },
@@ -110,12 +94,6 @@ const styles = StyleSheet.create({
   detailRow: { minHeight: 41, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, borderBottomWidth: 1, borderBottomColor: '#E8ECF2' },
   rowLabel: { color: '#151A24', fontSize: 16 },
   rowValue: { color: '#080C18', fontSize: 16, fontWeight: '700', textAlign: 'right' },
-  actions: { marginTop: 31, gap: 13 },
-  actionButton: { height: 53, borderRadius: 14, paddingHorizontal: 22, flexDirection: 'row', alignItems: 'center', gap: 20 },
-  primaryAction: { backgroundColor: '#0865F5' },
-  secondaryAction: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E7EBF2' },
-  primaryActionText: { flex: 1, color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
-  secondaryActionText: { flex: 1, color: '#080C18', fontSize: 18, fontWeight: '700' },
   notFound: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
   notFoundText: { color: '#667189', fontSize: 16 },
   retryText: { color: '#0865F5', fontSize: 16, fontWeight: '700' },

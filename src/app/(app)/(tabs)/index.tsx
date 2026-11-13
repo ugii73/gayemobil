@@ -101,22 +101,9 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }} tintColor={BLUE} colors={[BLUE]} />}>
         <View style={styles.header}>
-          <View>
-            <Text style={styles.brand}>STOKAPP</Text>
-            <Text style={styles.pageTitle}>Ana Sayfa</Text>
-            <Text style={styles.date}>{today}</Text>
-          </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Bildirimler"
-            disabled
-            style={styles.notificationButton}>
-            <SymbolView
-              name={{ ios: 'bell', android: 'notifications_none', web: 'notifications_none' }}
-              size={27}
-              tintColor="#394A64"
-            />
-          </Pressable>
+          <Text style={styles.brand}>STOKAPP</Text>
+          <Text style={styles.pageTitle}>Ana Sayfa</Text>
+          <Text style={styles.date}>{today}</Text>
         </View>
 
         <View style={styles.revenueCard}>
@@ -213,18 +200,10 @@ const cardShadow = {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F7F9FC' },
   scrollContent: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 28, gap: 16 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
+  header: { marginBottom: 8 },
   brand: { color: '#526077', fontSize: 14, fontWeight: '700', letterSpacing: 0.3 },
   pageTitle: { color: '#080C18', ...Typography.pageTitle, marginTop: 7 },
   date: { color: MUTED, ...Typography.body, marginTop: 6 },
-  notificationButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: '#EBEFF5',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   revenueCard: {
     height: 128,
     borderRadius: 22,
