@@ -85,7 +85,7 @@ export default function SaleProductScreen() {
             accessibilityRole="button"
             accessibilityState={{ disabled: stockQuantity === 0 }}
             disabled={stockQuantity === 0}
-            onPress={() => setConfirmationMessage('Satış henüz kaydedilemiyor. Stok miktarı değiştirilmedi.')}
+            onPress={() => setConfirmationMessage('Satış kaydı için veritabanı bağlantısı gerekiyor. Stok miktarı değiştirilmedi.')}
             style={[styles.confirmButton, stockQuantity === 0 && styles.disabledConfirm]}>
             <SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} size={27} tintColor="#FFFFFF" />
             <Text style={styles.confirmText}>Satışı Onayla</Text>

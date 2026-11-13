@@ -3,7 +3,7 @@ import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'ex
 import * as Linking from 'expo-linking';
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -13,44 +13,35 @@ const BARCODE_TYPES = ['ean13', 'ean8', 'upc_a', 'code128'] as const;
 export default function BarcodeScreen() {
   const isFocused = useIsFocused();
   const [permission, requestPermission, getPermission] = useCameraPermissions();
-  const [cameraAvailable, setCameraAvailable] = useState<boolean | null>(null);
+  const [cameraError, setCameraError] = useState(false);
+  const [scanPaused, setScanPaused] = useState(false);
   const [torchEnabled, setTorchEnabled] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [manualBarcode, setManualBarcode] = useState('');
   const [message, setMessage] = useState('');
   const scanLocked = useRef(false);
-  const unlockTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   useFocusEffect(useCallback(() => {
     scanLocked.current = false;
+    setScanPaused(false);
+    setCameraError(false);
     void getPermission();
-    return () => {
-      if (unlockTimer.current) clearTimeout(unlockTimer.current);
-      unlockTimer.current = null;
-    };
+    return () => { scanLocked.current = true; };
   }, [getPermission]));
-
-  useEffect(() => {
-    let mounted = true;
-    CameraView.isAvailableAsync()
-      .then((available) => { if (mounted) setCameraAvailable(available); })
-      .catch(() => { if (mounted) setCameraAvailable(false); });
-    return () => { mounted = false; };
-  }, []);
 
   const findAndOpenProduct = (barcode: string, fromCamera: boolean) => {
     if (fromCamera && scanLocked.current) return false;
+    if (fromCamera) {
+      scanLocked.current = true;
+      setScanPaused(true);
+    }
     const product = getProductByBarcode(barcode);
     if (!product) {
-      setMessage(barcode.trim() ? 'Bu barkoda ait ürün bulunamadı.' : 'Lütfen bir barkod girin.');
-      if (fromCamera) {
-        scanLocked.current = true;
-        unlockTimer.current = setTimeout(() => { scanLocked.current = false; }, 1800);
-      }
+      setMessage(barcode.trim() ? 'Ürün bulunamadı.' : 'Lütfen bir barkod girin.');
       return false;
     }
 
     scanLocked.current = true;
+    setScanPaused(true);
     setMessage('');
     setManualOpen(false);
     setManualBarcode('');
@@ -62,7 +53,13 @@ export default function BarcodeScreen() {
     findAndOpenProduct(data, true);
   };
 
-  const showCamera = isFocused && !manualOpen && permission?.granted && cameraAvailable;
+  const showCamera = isFocused && !manualOpen && permission?.granted && !cameraError;
+
+  const resumeScanning = () => {
+    setMessage('');
+    setScanPaused(false);
+    scanLocked.current = false;
+  };
 
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.safeArea}>
@@ -89,21 +86,22 @@ export default function BarcodeScreen() {
           <CameraView
             style={StyleSheet.absoluteFill}
             facing="back"
+            active={!scanPaused}
             enableTorch={torchEnabled}
             barcodeScannerSettings={{ barcodeTypes: [...BARCODE_TYPES] }}
-            onBarcodeScanned={handleScanned}
-            onMountError={() => setCameraAvailable(false)}
+            onBarcodeScanned={scanPaused ? undefined : handleScanned}
+            onMountError={() => setCameraError(true)}
           />
         ) : (
           <View style={styles.cameraFallback}>
             <Text style={styles.fallbackText}>
-              {cameraAvailable === false
+              {cameraError
                 ? 'Bu ortamda kamera kullanılamıyor. Barkodu manuel girebilirsiniz.'
                 : permission && !permission.granted
                   ? 'Barkod okutmak için kamera izni gerekiyor.'
                   : 'Kamera hazırlanıyor...'}
             </Text>
-            {permission && !permission.granted && cameraAvailable !== false && (
+            {permission && !permission.granted && !cameraError && (
               <Pressable
                 accessibilityRole="button"
                 onPress={() => permission.canAskAgain ? requestPermission() : Linking.openSettings()}
@@ -122,6 +120,11 @@ export default function BarcodeScreen() {
       </View>
 
       <Text style={styles.message} accessibilityLiveRegion="polite">{message}</Text>
+      {scanPaused && !!message && (
+        <Pressable accessibilityRole="button" onPress={resumeScanning} style={styles.rescanButton}>
+          <Text style={styles.manualButtonText}>Yeniden Tara</Text>
+        </Pressable>
+      )}
       <Pressable accessibilityRole="button" onPress={() => { setMessage(''); setManualOpen(true); }} style={styles.manualButton}>
         <SymbolView name={{ ios: 'keyboard', android: 'keyboard', web: 'keyboard' }} size={22} tintColor={BLUE} />
         <Text style={styles.manualButtonText}>Barkodu Manuel Gir</Text>
@@ -179,6 +182,7 @@ const styles = StyleSheet.create({
   bottomLeft: { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: 23 },
   bottomRight: { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: 23 },
   message: { minHeight: 20, color: '#C53737', fontSize: 13, textAlign: 'center', marginTop: 8 },
+  rescanButton: { alignSelf: 'center', paddingHorizontal: 12, paddingVertical: 4 },
   manualButton: { alignSelf: 'center', height: 40, paddingHorizontal: 25, borderRadius: 22, borderWidth: 1, borderColor: '#DDE7FA', backgroundColor: '#EFF4FF', flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
   manualButtonText: { color: BLUE, fontSize: 14, fontWeight: '700' },
   modalBackdrop: { flex: 1, backgroundColor: 'rgba(13, 21, 39, 0.5)', justifyContent: 'center', paddingHorizontal: 22 },
