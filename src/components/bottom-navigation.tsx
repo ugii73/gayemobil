@@ -101,9 +101,9 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   barcodeButton: {
-    width: 104,
-    height: 54,
-    borderRadius: 27,
+    width: 84,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: BLUE,
