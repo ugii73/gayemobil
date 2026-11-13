@@ -1,6 +1,8 @@
 import 'react-native-url-polyfill/auto';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient } from '@supabase/supabase-js';
+import { AppState, Platform } from 'react-native';
 
 function requireEnv(value: string | undefined, name: string): string {
   if (!value) {
@@ -18,11 +20,22 @@ const supabasePublishableKey = requireEnv(
 
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {
-    autoRefreshToken: false,
+    ...(Platform.OS !== 'web' ? { storage: AsyncStorage } : {}),
+    autoRefreshToken: true,
     detectSessionInUrl: false,
-    persistSession: false,
+    persistSession: true,
   },
 });
+
+if (Platform.OS !== 'web') {
+  AppState.addEventListener('change', (state) => {
+    if (state === 'active') {
+      supabase.auth.startAutoRefresh();
+    } else {
+      supabase.auth.stopAutoRefresh();
+    }
+  });
+}
 
 /** Checks API availability with a GET request; this does not verify database tables or RLS. */
 export async function checkSupabaseConnection(): Promise<boolean> {
