@@ -1,69 +1,48 @@
-import type { Product } from './products';
-import type { SaleRecord } from './sales';
-
-type HistoryProduct = Pick<Product, 'id' | 'name' | 'barcode'>;
-
-export type HistorySale = Pick<SaleRecord, 'id' | 'occurredAt' | 'totalAmount'> & {
-  type: 'sale';
-  product: HistoryProduct;
-  quantity: number;
-};
-
-export type HistoryStockMovement = {
-  type: 'stock';
-  id: string;
-  occurredAt: string;
-  product: HistoryProduct;
-  /** Positive values add stock; negative values remove it. */
-  quantityChange: number;
-};
-
-export type HistoryRecord = HistorySale | HistoryStockMovement;
-export type HistoryTypeFilter = 'all' | HistoryRecord['type'];
 export type HistoryDateFilter = 'today' | 'sevenDays' | 'thirtyDays' | 'allTime';
-export type HistorySection = { title: string; dateKey: string; data: HistoryRecord[] };
+export type HistoryTypeFilter = 'all' | 'sale' | 'stock';
+export type HistorySale = {
+  id: string;
+  saleId: string;
+  occurredAt: string;
+  status: 'completed' | 'voided';
+  productName: string;
+  barcode: string;
+  quantity: number;
+  unitPrice: number | null;
+  lineTotal: number | null;
+};
+export type HistorySection = { title: string; dateKey: string; data: HistorySale[] };
 
-// No sales or stock movements are persisted yet. A future data provider can
-// replace this source without changing the screen's filter and grouping logic.
-export const historyRecords: readonly HistoryRecord[] = [];
+const TIME_ZONE = 'Europe/Istanbul';
+const dayKey = (date: Date) => {
+  const parts = new Intl.DateTimeFormat('en-US', {
+  timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
+  return `${part('year')}-${part('month')}-${part('day')}`;
+};
 
-function localDayKey(date: Date): string {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
-export function filterHistory(
-  records: readonly HistoryRecord[],
-  query: string,
-  type: HistoryTypeFilter,
-  period: HistoryDateFilter,
-  now: Date = new Date(),
-): HistoryRecord[] {
+export function filterHistory(records: readonly HistorySale[], query: string, type: HistoryTypeFilter): HistorySale[] {
+  if (type === 'stock') return [];
   const search = query.trim().toLocaleLowerCase('tr-TR');
-  const days = period === 'today' ? 1 : period === 'sevenDays' ? 7 : period === 'thirtyDays' ? 30 : null;
-  const from = days === null ? null : new Date(now.getFullYear(), now.getMonth(), now.getDate() - days + 1).getTime();
-
-  return records.filter((record) => {
-    const time = new Date(record.occurredAt).getTime();
-    return Number.isFinite(time) && time <= now.getTime() && (from === null || time >= from) &&
-      (type === 'all' || record.type === type) &&
-      (!search || record.product.name.toLocaleLowerCase('tr-TR').includes(search) || record.product.barcode.includes(search));
-  }).sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime());
+  if (!search) return [...records];
+  return records.filter((record) => record.productName.toLocaleLowerCase('tr-TR').includes(search) || record.barcode.includes(search));
 }
 
-export function groupHistory(records: readonly HistoryRecord[], now: Date = new Date()): HistorySection[] {
-  const today = localDayKey(now);
-  const yesterday = localDayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+export function groupHistory(records: readonly HistorySale[], now = new Date()): HistorySection[] {
+  const today = dayKey(now);
+  const yesterday = dayKey(new Date(now.getTime() - 86400000));
   const sections: HistorySection[] = [];
 
-  for (const record of [...records].sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime())) {
+  for (const record of records) {
     const date = new Date(record.occurredAt);
     if (!Number.isFinite(date.getTime())) continue;
-    const dateKey = localDayKey(date);
+    const dateKey = dayKey(date);
     const last = sections[sections.length - 1];
     if (last?.dateKey === dateKey) {
       last.data.push(record);
     } else {
-      const formatted = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+      const formatted = new Intl.DateTimeFormat('tr-TR', { timeZone: TIME_ZONE, day: 'numeric', month: 'long', year: 'numeric' }).format(date);
       const title = dateKey === today ? 'Bugün' : dateKey === yesterday ? 'Dün' : formatted.charAt(0).toLocaleUpperCase('tr-TR') + formatted.slice(1);
       sections.push({ title, dateKey, data: [record] });
     }

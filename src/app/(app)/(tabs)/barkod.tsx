@@ -1,4 +1,4 @@
-import { getProductByBarcode } from '@/data/products';
+import { getActiveProductByBarcode } from '@/services/products';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import * as Linking from 'expo-linking';
 import { router, useFocusEffect, useIsFocused } from 'expo-router';
@@ -19,6 +19,7 @@ export default function BarcodeScreen() {
   const [manualOpen, setManualOpen] = useState(false);
   const [manualBarcode, setManualBarcode] = useState('');
   const [message, setMessage] = useState('');
+  const [searching, setSearching] = useState(false);
   const scanLocked = useRef(false);
   useFocusEffect(useCallback(() => {
     scanLocked.current = false;
@@ -28,29 +29,37 @@ export default function BarcodeScreen() {
     return () => { scanLocked.current = true; };
   }, [getPermission]));
 
-  const findAndOpenProduct = (barcode: string, fromCamera: boolean) => {
-    if (fromCamera && scanLocked.current) return false;
-    if (fromCamera) {
-      scanLocked.current = true;
-      setScanPaused(true);
-    }
-    const product = getProductByBarcode(barcode);
-    if (!product) {
-      setMessage(barcode.trim() ? 'Ürün bulunamadı.' : 'Lütfen bir barkod girin.');
-      return false;
-    }
-
+  const findAndOpenProduct = async (barcode: string) => {
+    if (scanLocked.current) return;
     scanLocked.current = true;
     setScanPaused(true);
-    setMessage('');
-    setManualOpen(false);
-    setManualBarcode('');
-    router.push({ pathname: '/satis/[id]', params: { id: product.id } });
-    return true;
+    setSearching(true);
+    let opened = false;
+    try {
+      if (!barcode.trim()) {
+        setMessage('Lütfen bir barkod girin.');
+        return;
+      }
+      const product = await getActiveProductByBarcode(barcode);
+      if (!product) {
+        setMessage('Aktif ürün bulunamadı.');
+        return;
+      }
+      setMessage('');
+      setManualOpen(false);
+      setManualBarcode('');
+      opened = true;
+      router.push({ pathname: '/satis/[id]', params: { id: String(product.id) } });
+    } catch {
+      setMessage('Ürün aranamadı. Bağlantınızı veya yetkinizi kontrol edip tekrar deneyin.');
+    } finally {
+      if (!opened) scanLocked.current = false;
+      setSearching(false);
+    }
   };
 
   const handleScanned = ({ data }: BarcodeScanningResult) => {
-    findAndOpenProduct(data, true);
+    void findAndOpenProduct(data);
   };
 
   const showCamera = isFocused && !manualOpen && permission?.granted && !cameraError;
@@ -130,7 +139,7 @@ export default function BarcodeScreen() {
         <Text style={styles.manualButtonText}>Barkodu Manuel Gir</Text>
       </Pressable>
 
-      <Modal visible={manualOpen} transparent animationType="fade" onRequestClose={() => setManualOpen(false)}>
+      <Modal visible={manualOpen} transparent animationType="fade" onRequestClose={() => { setManualOpen(false); resumeScanning(); }}>
         <SafeAreaView style={styles.modalBackdrop}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Barkodu Manuel Gir</Text>
@@ -143,17 +152,17 @@ export default function BarcodeScreen() {
               placeholderTextColor="#7B8598"
               value={manualBarcode}
               onChangeText={setManualBarcode}
-              onSubmitEditing={() => findAndOpenProduct(manualBarcode, false)}
+              onSubmitEditing={() => { void findAndOpenProduct(manualBarcode); }}
               returnKeyType="search"
               style={styles.modalInput}
             />
             <Text style={styles.modalMessage} accessibilityLiveRegion="polite">{message}</Text>
             <View style={styles.modalActions}>
-              <Pressable accessibilityRole="button" onPress={() => { setManualOpen(false); setMessage(''); }} style={styles.cancelButton}>
+              <Pressable accessibilityRole="button" onPress={() => { setManualOpen(false); resumeScanning(); }} style={styles.cancelButton}>
                 <Text style={styles.cancelText}>Vazgeç</Text>
               </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => findAndOpenProduct(manualBarcode, false)} style={styles.searchButton}>
-                <Text style={styles.searchText}>Ürünü Bul</Text>
+              <Pressable accessibilityRole="button" disabled={searching} accessibilityState={{ disabled: searching }} onPress={() => { void findAndOpenProduct(manualBarcode); }} style={styles.searchButton}>
+                <Text style={styles.searchText}>{searching ? 'Aranıyor...' : 'Ürünü Bul'}</Text>
               </Pressable>
             </View>
           </View>

@@ -1,7 +1,9 @@
-import { getProductById } from '@/data/products';
-import { router, useLocalSearchParams } from 'expo-router';
+import { formatPrice, formatStock, LOW_STOCK_THRESHOLD, toStockProduct, type StockProduct } from '@/data/stock-products';
+import { getActiveProductById } from '@/services/products';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 function DetailRow({ label, value }: { label: string; value: string }) {
@@ -15,7 +17,33 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const product = getProductById(id);
+  const [product, setProduct] = useState<StockProduct | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const requestId = useRef(0);
+
+  const loadProduct = useCallback(async () => {
+    const currentRequest = ++requestId.current;
+    setLoading(true);
+    setError(false);
+    try {
+      const row = await getActiveProductById(id);
+      if (currentRequest === requestId.current) setProduct(row ? toStockProduct(row) : null);
+    } catch (loadError) {
+      console.error('Ürün detayı alınamadı:', loadError);
+      if (currentRequest === requestId.current) {
+        setProduct(null);
+        setError(true);
+      }
+    } finally {
+      if (currentRequest === requestId.current) setLoading(false);
+    }
+  }, [id]);
+
+  useFocusEffect(useCallback(() => {
+    void loadProduct();
+    return () => { requestId.current += 1; };
+  }, [loadProduct]));
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'bottom', 'left', 'right']}>
@@ -29,16 +57,18 @@ export default function ProductDetailScreen() {
         </Pressable>
       </View>
 
-      {product ? (
+      {loading ? (
+        <View style={styles.notFound}><ActivityIndicator color="#0865F5" /></View>
+      ) : product ? (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.card}>
             <Text style={styles.productName}>{product.name}</Text>
-            <Text style={styles.barcode}>{product.barcode}</Text>
+            <Text style={styles.barcode}>{product.barcode ?? ''}</Text>
             <View style={styles.rows}>
-              <DetailRow label="Satış Fiyatı" value={`${product.salePrice} TL`} />
-              <DetailRow label="Alış Fiyatı" value={`${product.purchasePrice} TL`} />
-              <DetailRow label="Stok Miktarı" value={`${product.stockQuantity} adet`} />
-              <DetailRow label="Kritik Stok" value={`${product.criticalStock} adet`} />
+              <DetailRow label="Satış Fiyatı" value={formatPrice(product.salePrice)} />
+              <DetailRow label="Alış Fiyatı" value={formatPrice(product.purchasePrice)} />
+              <DetailRow label="Stok Miktarı" value={formatStock(product.stockQuantity)} />
+              <DetailRow label="Kritik Stok" value={`${LOW_STOCK_THRESHOLD} adet`} />
             </View>
           </View>
 
@@ -56,7 +86,12 @@ export default function ProductDetailScreen() {
           </View>
         </ScrollView>
       ) : (
-        <View style={styles.notFound}><Text style={styles.notFoundText}>Ürün bulunamadı.</Text></View>
+        <View style={styles.notFound}>
+          <Text style={styles.notFoundText}>{error ? 'Ürün yüklenemedi. Bağlantınızı kontrol edin.' : 'Ürün bulunamadı.'}</Text>
+          {error && <Pressable accessibilityRole="button" onPress={() => { void loadProduct(); }}>
+            <Text style={styles.retryText}>Tekrar Dene</Text>
+          </Pressable>}
+        </View>
       )}
     </SafeAreaView>
   );
@@ -81,6 +116,7 @@ const styles = StyleSheet.create({
   secondaryAction: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E7EBF2' },
   primaryActionText: { flex: 1, color: '#FFFFFF', fontSize: 18, fontWeight: '700' },
   secondaryActionText: { flex: 1, color: '#080C18', fontSize: 18, fontWeight: '700' },
-  notFound: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  notFound: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 },
   notFoundText: { color: '#667189', fontSize: 16 },
+  retryText: { color: '#0865F5', fontSize: 16, fontWeight: '700' },
 });

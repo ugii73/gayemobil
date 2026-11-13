@@ -1,9 +1,11 @@
-import { filterProducts, getStockStatistics, sampleProducts, type Product, type StockFilter } from '@/data/products';
+import { filterStockProducts, formatPrice, formatStock, getStockStatistics, toStockProduct, type StockFilter, type StockProduct } from '@/data/stock-products';
+import { getActiveProducts } from '@/services/products';
+import { subscribeToSales } from '@/services/sale-refresh';
 import { Typography } from '@/constants/theme';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { memo, useMemo, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const BLUE = '#0865F5';
@@ -14,20 +16,20 @@ const filterOptions: { key: StockFilter; label: string }[] = [
   { key: 'outOfStock', label: 'Tükenen' },
 ];
 
-const ProductRow = memo(function ProductRow({ product }: { product: Product }) {
+const ProductRow = memo(function ProductRow({ product }: { product: StockProduct }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${product.name}, ${product.stockQuantity} adet, ürün detayına git`}
+      accessibilityLabel={`${product.name}, ${formatStock(product.stockQuantity)}, ürün detayına git`}
       onPress={() => router.push({ pathname: '/urun/[id]', params: { id: product.id } })}
       style={styles.productRow}>
       <View style={styles.productIdentity}>
         <Text style={styles.productName} numberOfLines={1}>{product.name}</Text>
-        <Text style={styles.barcode} numberOfLines={1}>{product.barcode}</Text>
+        <Text style={styles.barcode} numberOfLines={1}>{product.barcode ?? ''}</Text>
       </View>
       <View style={styles.productAmounts}>
-        <Text style={styles.price} numberOfLines={1}>{product.salePrice} TL</Text>
-        <Text style={styles.quantity} numberOfLines={1}>{product.stockQuantity} adet</Text>
+        <Text style={styles.price} numberOfLines={1}>{formatPrice(product.salePrice)}</Text>
+        <Text style={styles.quantity} numberOfLines={1}>{formatStock(product.stockQuantity)}</Text>
       </View>
       <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} size={21} tintColor="#45516A" />
     </Pressable>
@@ -37,8 +39,44 @@ const ProductRow = memo(function ProductRow({ product }: { product: Product }) {
 export default function StockScreen() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<StockFilter>('all');
-  const products = useMemo(() => filterProducts(sampleProducts, query, filter), [query, filter]);
-  const statistics = useMemo(() => getStockStatistics(sampleProducts), []);
+  const [allProducts, setAllProducts] = useState<StockProduct[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(false);
+  const requestId = useRef(0);
+
+  const loadProducts = useCallback(async (refresh = false) => {
+    const currentRequest = ++requestId.current;
+    if (refresh) setRefreshing(true);
+    else setLoading(true);
+    setError(false);
+
+    try {
+      const rows = await getActiveProducts();
+      if (currentRequest === requestId.current) setAllProducts(rows.map(toStockProduct));
+    } catch (loadError) {
+      console.error('Ürünler alınamadı:', loadError);
+      if (currentRequest === requestId.current) {
+        setAllProducts([]);
+        setError(true);
+      }
+    } finally {
+      if (currentRequest === requestId.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    }
+  }, []);
+
+  useFocusEffect(useCallback(() => {
+    void loadProducts();
+    return () => { requestId.current += 1; };
+  }, [loadProducts]));
+
+  useEffect(() => subscribeToSales(() => { void loadProducts(); }), [loadProducts]);
+
+  const products = useMemo(() => filterStockProducts(allProducts, query, filter), [allProducts, query, filter]);
+  const statistics = useMemo(() => getStockStatistics(allProducts), [allProducts]);
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
@@ -52,8 +90,8 @@ export default function StockScreen() {
       <View style={styles.searchBox}>
         <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={22} tintColor="#536078" />
         <TextInput
-          accessibilityLabel="Ürün adı veya barkod ara"
-          placeholder="Ürün adı veya barkod ara..."
+          accessibilityLabel="Ürün adı, stok kodu veya barkod ara"
+          placeholder="Ürün adı, stok kodu veya barkod ara..."
           placeholderTextColor="#667189"
           value={query}
           onChangeText={setQuery}
@@ -61,6 +99,13 @@ export default function StockScreen() {
           returnKeyType="search"
           style={styles.searchInput}
         />
+        {query.length > 0 && <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Aramayı temizle"
+          onPress={() => setQuery('')}
+          style={styles.clearButton}>
+          <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={17} tintColor="#69758A" />
+        </Pressable>}
       </View>
 
       <View style={styles.statistics}>
@@ -95,10 +140,18 @@ export default function StockScreen() {
         style={styles.list}
         contentContainerStyle={products.length === 0 ? styles.emptyList : undefined}
         data={products}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void loadProducts(true); }} tintColor={BLUE} colors={[BLUE]} />}
         keyExtractor={(product) => product.id}
         renderItem={({ item }) => <ProductRow product={item} />}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
-        ListEmptyComponent={<Text style={styles.emptyText}>Eşleşen ürün bulunamadı.</Text>}
+        ListEmptyComponent={loading ? <ActivityIndicator color={BLUE} /> : error ? (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyText}>Ürünler yüklenemedi. Bağlantınızı kontrol edin.</Text>
+            <Pressable accessibilityRole="button" onPress={() => { void loadProducts(); }}>
+              <Text style={styles.retryText}>Tekrar Dene</Text>
+            </Pressable>
+          </View>
+        ) : <Text style={styles.emptyText}>{allProducts.length === 0 ? 'Henüz ürün bulunmuyor.' : 'Eşleşen ürün bulunamadı.'}</Text>}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
@@ -118,6 +171,7 @@ const styles = StyleSheet.create({
   addButton: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#E9ECF3', elevation: 2, shadowColor: '#263B5B', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } },
   searchBox: { height: 46, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 14, backgroundColor: '#EBEEF5', paddingHorizontal: 16 },
   searchInput: { flex: 1, minWidth: 0, height: '100%', color: '#111827', ...Typography.body },
+  clearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   statistics: { flexDirection: 'row', gap: 12, marginTop: 16 },
   statCard: { flex: 1, minWidth: 0, height: 70, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E8ECF4', borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 4 },
   statLabel: { color: '#171B24', ...Typography.helper, textAlign: 'center', paddingHorizontal: 3 },
@@ -138,4 +192,6 @@ const styles = StyleSheet.create({
   separator: { height: 1, backgroundColor: '#EDF0F5', marginHorizontal: 16 },
   emptyList: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
   emptyText: { color: '#667189', ...Typography.body, textAlign: 'center' },
+  emptyState: { alignItems: 'center', gap: 12 },
+  retryText: { color: BLUE, ...Typography.body, fontWeight: '700' },
 });
