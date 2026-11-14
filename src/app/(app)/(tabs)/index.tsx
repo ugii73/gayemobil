@@ -1,10 +1,11 @@
 import { router, useFocusEffect } from 'expo-router';
+import { useAuth } from '@/contexts/auth-context';
 import { Typography } from '@/constants/theme';
 import { getHomeData, type HomeData, type RecentSale } from '@/services/home';
 import { subscribeToSales } from '@/services/sale-refresh';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const BLUE = '#0865F5';
@@ -64,11 +65,45 @@ function StatisticCard({
 }
 
 export default function HomeScreen() {
+  const { signOut } = useAuth();
   const [data, setData] = useState<HomeData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [showWebConfirmation, setShowWebConfirmation] = useState(false);
+  const signingOut = useRef(false);
   const requestId = useRef(0);
+  const handleSignOut = useCallback(async () => {
+    if (signingOut.current) return;
+    signingOut.current = true;
+    setIsSigningOut(true);
+    try {
+      await signOut();
+      requestId.current += 1;
+      setData(null);
+      router.replace('/login');
+    } catch (signOutError) {
+      console.error('Çıkış yapılamadı:', signOutError);
+      const message = 'Çıkış yapılamadı. Lütfen tekrar deneyin.';
+      if (Platform.OS === 'web') window.alert(message);
+      else Alert.alert('Hata', message);
+      signingOut.current = false;
+      setIsSigningOut(false);
+    }
+  }, [signOut]);
+  const confirmSignOut = useCallback(() => {
+    if (signingOut.current) return;
+    const message = 'Hesabınızdan çıkış yapmak istiyor musunuz?';
+    if (Platform.OS === 'web') {
+      setShowWebConfirmation(true);
+      return;
+    }
+    Alert.alert('Çıkış Yap', message, [
+      { text: 'İptal', style: 'cancel' },
+      { text: 'Çıkış Yap', style: 'destructive', onPress: () => { void handleSignOut(); } },
+    ]);
+  }, [handleSignOut]);
   const load = useCallback(async (pull = false) => {
     const currentRequest = ++requestId.current;
     if (pull) setRefreshing(true);
@@ -101,7 +136,19 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }} tintColor={BLUE} colors={[BLUE]} />}>
         <View style={styles.header}>
-          <Text style={styles.brand}>STOKAPP</Text>
+          <View style={styles.headerTop}>
+            <Text style={styles.brand}>STOKAPP</Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Çıkış Yap"
+              accessibilityState={{ disabled: isSigningOut }}
+              disabled={isSigningOut}
+              onPress={confirmSignOut}
+              style={styles.signOutButton}>
+              {isSigningOut ? <ActivityIndicator size="small" color={BLUE} /> :
+                <SymbolView name={{ ios: 'rectangle.portrait.and.arrow.right', android: 'logout', web: 'logout' }} size={23} tintColor={BLUE} />}
+            </Pressable>
+          </View>
           <Text style={styles.pageTitle}>Ana Sayfa</Text>
           <Text style={styles.date}>{today}</Text>
         </View>
@@ -185,6 +232,29 @@ export default function HomeScreen() {
           />
         </Pressable>
       </ScrollView>
+      {Platform.OS === 'web' && <Modal
+        visible={showWebConfirmation}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowWebConfirmation(false)}>
+        <View style={styles.confirmOverlay}>
+          <View style={styles.confirmCard}>
+            <Text style={styles.confirmTitle}>Çıkış Yap</Text>
+            <Text style={styles.confirmMessage}>Hesabınızdan çıkış yapmak istiyor musunuz?</Text>
+            <View style={styles.confirmActions}>
+              <Pressable accessibilityRole="button" onPress={() => setShowWebConfirmation(false)} style={styles.confirmCancel}>
+                <Text style={styles.confirmCancelText}>İptal</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={isSigningOut} onPress={() => {
+                setShowWebConfirmation(false);
+                void handleSignOut();
+              }} style={styles.confirmSubmit}>
+                <Text style={styles.confirmSubmitText}>Çıkış Yap</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>}
     </SafeAreaView>
   );
 }
@@ -201,6 +271,17 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F7F9FC' },
   scrollContent: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 28, gap: 16 },
   header: { marginBottom: 8 },
+  headerTop: { position: 'relative' },
+  signOutButton: { position: 'absolute', top: -14, right: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#FFFFFF' },
+  confirmOverlay: { flex: 1, backgroundColor: '#080C1870', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  confirmCard: { width: '100%', maxWidth: 360, padding: 24, borderRadius: 20, backgroundColor: '#FFFFFF' },
+  confirmTitle: { color: '#080C18', fontSize: 20, fontWeight: '700' },
+  confirmMessage: { color: '#34435B', fontSize: 15, marginTop: 10, lineHeight: 22 },
+  confirmActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 24 },
+  confirmCancel: { minHeight: 44, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center' },
+  confirmCancelText: { color: '#34435B', fontSize: 15, fontWeight: '600' },
+  confirmSubmit: { minHeight: 44, paddingHorizontal: 18, borderRadius: 12, backgroundColor: BLUE, alignItems: 'center', justifyContent: 'center' },
+  confirmSubmitText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   brand: { color: '#526077', fontSize: 14, fontWeight: '700', letterSpacing: 0.3 },
   pageTitle: { color: '#080C18', ...Typography.pageTitle, marginTop: 7 },
   date: { color: MUTED, ...Typography.body, marginTop: 6 },
