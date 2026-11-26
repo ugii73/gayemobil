@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "STOKAPP",
+    "name": "Gaye Oyuncak",
     "slug": "stokapp",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -29,7 +29,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "STOKAPP barkod okutmak için kameranıza erişmek istiyor.",
+          "cameraPermission": "Gaye Oyuncak barkod okutmak için kameranıza erişmek istiyor.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
         }

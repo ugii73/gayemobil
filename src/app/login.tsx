@@ -4,7 +4,6 @@ import { Redirect } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -66,11 +65,7 @@ export default function LoginScreen() {
           showsVerticalScrollIndicator={false}>
           <View style={styles.content}>
             <View style={styles.brandSection}>
-              <View style={styles.logoTile}>
-                <Image source={require('@/assets/images/splash-icon.png')} style={styles.logo} resizeMode="contain" />
-              </View>
-              <Text style={styles.brand}>STOKAPP</Text>
-              <Text style={styles.tagline}>İşinizi güvenle yönetin.</Text>
+              <Text style={styles.brand}>Gaye Oyuncak</Text>
             </View>
 
             <View style={styles.form}>
@@ -143,10 +138,7 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 32 },
   content: { width: '100%', maxWidth: 420, alignSelf: 'center' },
   brandSection: { alignItems: 'center', marginBottom: 48 },
-  logoTile: { width: 80, height: 80, borderRadius: 24, backgroundColor: BLUE, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
-  logo: { width: 45, height: 45 },
   brand: { color: '#111827', fontSize: 28, fontWeight: '800', letterSpacing: 2 },
-  tagline: { color: '#667085', fontSize: 14, marginTop: 7 },
   form: { width: '100%' },
   heading: { color: '#111827', fontSize: 25, fontWeight: '700' },
   description: { color: '#667085', fontSize: 15, marginTop: 5, marginBottom: 30 },

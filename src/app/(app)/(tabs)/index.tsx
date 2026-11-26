@@ -5,7 +5,7 @@ import { getHomeData, type HomeData, type RecentSale } from '@/services/home';
 import { subscribeToSales } from '@/services/sale-refresh';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const BLUE = '#0865F5';
@@ -14,20 +14,6 @@ const money = (amount: number) => new Intl.NumberFormat('tr-TR', { style: 'curre
 const saleTime = (soldAt: string) => new Intl.DateTimeFormat('tr-TR', {
   timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
 }).format(new Date(soldAt));
-
-function formatTurkishDate(date: Date) {
-  const parts = new Intl.DateTimeFormat('tr-TR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    weekday: 'long',
-    timeZone: 'Europe/Istanbul',
-  }).formatToParts(date);
-  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
-  const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase('tr-TR') + text.slice(1);
-
-  return `${value('day')} ${capitalize(value('month'))} ${value('year')}, ${capitalize(value('weekday'))}`;
-}
 
 function RecentSaleRow({ sale }: { sale: RecentSale }) {
   return <View style={styles.saleRow}>
@@ -38,30 +24,6 @@ function RecentSaleRow({ sale }: { sale: RecentSale }) {
     </View>
     <Text style={styles.saleAmount} numberOfLines={1} adjustsFontSizeToFit>{money(sale.totalAmount)}</Text>
   </View>;
-}
-
-function StatisticCard({
-  value,
-  label,
-  icon,
-}: {
-  value: string;
-  label: string;
-  icon: { ios: 'cart' | 'square.stack.3d.up'; android: 'shopping_cart' | 'inventory_2'; web: 'shopping_cart' | 'inventory_2' };
-}) {
-  return (
-    <View style={styles.statCard}>
-      <View style={styles.iconTile}>
-        <SymbolView name={icon} size={30} tintColor="#0B4B9A" />
-      </View>
-      <View style={styles.statText}>
-        <Text style={styles.statValue}>{value}</Text>
-        <Text style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>
-          {label}
-        </Text>
-      </View>
-    </View>
-  );
 }
 
 export default function HomeScreen() {
@@ -129,15 +91,13 @@ export default function HomeScreen() {
   }, [load]));
   useEffect(() => subscribeToSales(() => { void load(); }), [load]);
 
-  const today = formatTurkishDate(data?.today ?? new Date());
-
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void load(true); }} tintColor={BLUE} colors={[BLUE]} />}>
         <View style={styles.header}>
           <View style={styles.headerTop}>
-            <Text style={styles.brand}>STOKAPP</Text>
+            <Text style={styles.brand}>Gaye Oyuncak</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Çıkış Yap"
@@ -150,37 +110,29 @@ export default function HomeScreen() {
             </Pressable>
           </View>
           <Text style={styles.pageTitle}>Ana Sayfa</Text>
-          <Text style={styles.date}>{today}</Text>
         </View>
 
-        <View style={styles.revenueCard}>
-          <Image
-            source={require('@/assets/images/revenue-gradient.png')}
-            resizeMode="stretch"
-            style={styles.revenueImage}
-          />
-          <View>
+        <View style={styles.summarySection}>
+          <View style={styles.revenueBlock}>
             <Text style={styles.revenueLabel}>Bugünkü Ciro</Text>
-            <Text style={styles.revenueValue}>{data ? money(data.revenue) : '—'}</Text>
+            <Text style={styles.revenueValue} numberOfLines={1} adjustsFontSizeToFit>
+              {data ? money(data.revenue) : '—'}
+            </Text>
           </View>
-          <SymbolView
-            name={{ ios: 'chart.bar.fill', android: 'bar_chart', web: 'bar_chart' }}
-            size={66}
-            tintColor="#A6D2FF"
-          />
-        </View>
-
-        <View style={styles.statistics}>
-          <StatisticCard
-            value={data ? String(data.saleCount) : '—'}
-            label="Bugünkü Satış"
-            icon={{ ios: 'cart', android: 'shopping_cart', web: 'shopping_cart' }}
-          />
-          <StatisticCard
-            value={data ? String(data.productCount) : '—'}
-            label="Kayıtlı Ürün"
-            icon={{ ios: 'square.stack.3d.up', android: 'inventory_2', web: 'inventory_2' }}
-          />
+          <View style={styles.metricRow}>
+            <Text style={styles.metricLabel}>Bugünkü Satış</Text>
+            <Text style={styles.metricValue}>{data ? String(data.saleCount) : '—'}</Text>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Kritik Stok, Stok ekranına git"
+            onPress={() => router.navigate('/stok')}
+            style={styles.metricRow}>
+            <Text style={styles.metricLabel}>Kritik Stok</Text>
+            <Text style={[styles.metricValue, (data?.criticalStockCount ?? 0) > 0 && styles.criticalValue]}>
+              {data ? String(data.criticalStockCount) : '—'}
+            </Text>
+          </Pressable>
         </View>
 
         <View style={styles.salesCard}>
@@ -206,31 +158,6 @@ export default function HomeScreen() {
               : data?.recentSales.length ? data.recentSales.map((sale) => <RecentSaleRow key={sale.id} sale={sale} />)
                 : <View style={styles.emptySales}><Text style={styles.emptyText}>Henüz satış kaydı bulunmuyor.</Text></View>}
         </View>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Stok Durumu, Stok ekranına git"
-          onPress={() => router.navigate('/stok')}
-          style={styles.stockCard}>
-          <View style={styles.stockIconTile}>
-            <SymbolView
-              name={{ ios: 'shippingbox', android: 'inventory_2', web: 'inventory_2' }}
-              size={34}
-              tintColor="#0B4B9A"
-            />
-          </View>
-          <View style={styles.stockText}>
-            <Text style={styles.stockTitle}>Stok Durumu</Text>
-            <Text style={styles.stockDescription}>
-              Güncel ürün ve stok bilgilerini görüntüleyin.
-            </Text>
-          </View>
-          <SymbolView
-            name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
-            size={22}
-            tintColor="#42516A"
-          />
-        </Pressable>
       </ScrollView>
       {Platform.OS === 'web' && <Modal
         visible={showWebConfirmation}
@@ -270,7 +197,7 @@ const cardShadow = {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F7F9FC' },
   scrollContent: { paddingHorizontal: 16, paddingTop: 22, paddingBottom: 28, gap: 16 },
-  header: { marginBottom: 8 },
+  header: { marginBottom: 14 },
   headerTop: { position: 'relative' },
   signOutButton: { position: 'absolute', top: -14, right: 0, width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#FFFFFF' },
   confirmOverlay: { flex: 1, backgroundColor: '#080C1870', alignItems: 'center', justifyContent: 'center', padding: 24 },
@@ -284,43 +211,14 @@ const styles = StyleSheet.create({
   confirmSubmitText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   brand: { color: '#526077', fontSize: 14, fontWeight: '700', letterSpacing: 0.3 },
   pageTitle: { color: '#080C18', ...Typography.pageTitle, marginTop: 7 },
-  date: { color: MUTED, ...Typography.body, marginTop: 6 },
-  revenueCard: {
-    height: 128,
-    borderRadius: 22,
-    paddingHorizontal: 22,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    overflow: 'hidden',
-  },
-  revenueImage: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 22 },
-  revenueLabel: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
-  revenueValue: { color: '#FFFFFF', ...Typography.primaryAmount, marginTop: 6 },
-  statistics: { flexDirection: 'row', gap: 10 },
-  statCard: {
-    ...cardShadow,
-    flex: 1,
-    minWidth: 0,
-    minHeight: 88,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  iconTile: {
-    width: 48,
-    height: 48,
-    borderRadius: 15,
-    backgroundColor: '#E9F1FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statText: { flex: 1, minWidth: 0 },
-  statValue: { color: '#080C18', ...Typography.secondaryAmount },
-  statLabel: { color: '#34435B', ...Typography.helper, marginTop: 1 },
+  summarySection: { marginBottom: 4 },
+  revenueBlock: { paddingBottom: 22 },
+  revenueLabel: { color: '#4B5565', fontSize: 15, fontWeight: '500' },
+  revenueValue: { color: '#00BE00', fontSize: 40, fontWeight: '700', letterSpacing: -0.5, marginTop: 8 },
+  metricRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 18, borderTopWidth: 1, borderTopColor: '#DDE3EC' },
+  metricLabel: { color: '#4B5565', fontSize: 16, fontWeight: '400' },
+  metricValue: { color: '#080C18', fontSize: 22, fontWeight: '600' },
+  criticalValue: { color: '#DC2626' },
   salesCard: {
     ...cardShadow,
     borderRadius: 22,
@@ -341,25 +239,4 @@ const styles = StyleSheet.create({
   saleName: { color: '#080C18', ...Typography.productName },
   saleDetail: { color: MUTED, ...Typography.helper, marginTop: 3 },
   saleAmount: { color: '#080C18', fontSize: 16, fontWeight: '700', maxWidth: '36%' },
-  stockCard: {
-    ...cardShadow,
-    borderRadius: 20,
-    backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  stockIconTile: {
-    width: 56,
-    height: 56,
-    borderRadius: 16,
-    backgroundColor: '#E9F1FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stockText: { flex: 1 },
-  stockTitle: { color: '#080C18', ...Typography.productName },
-  stockDescription: { color: MUTED, ...Typography.helper, lineHeight: 19, marginTop: 3 },
 });

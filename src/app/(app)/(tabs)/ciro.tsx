@@ -185,19 +185,17 @@ export default function RevenueScreen() {
         <View style={styles.cardHeader}><Text style={styles.cardLabel}>Toplam Gelir</Text>
           <Text style={styles.periodBadge}>{periods.find((item) => item.key === period)?.label}</Text></View>
         <Text style={styles.revenueValue} numberOfLines={1} adjustsFontSizeToFit>{money(summary.revenue)}</Text>
-        <Text style={styles.cardHint}>Seçilen dönemdeki toplam satış</Text>
       </View>
       <View style={styles.financialRow}>
         <View style={styles.smallCard}><Text style={styles.cardLabel}>Ürün Maliyeti</Text>
           <Text style={styles.smallValue} numberOfLines={1} adjustsFontSizeToFit>{summary.expense === null ? '—' : money(summary.expense)}</Text>
-          <Text style={styles.cardHint}>Güncel alış fiyatına göre</Text></View>
+        </View>
         <View style={styles.smallCard}><Text style={styles.cardLabel}>Brüt Kâr / Zarar</Text>
           <Text style={[styles.smallValue, { color: positive ? '#078247' : '#C43E3E' }]} numberOfLines={1} adjustsFontSizeToFit>
             {summary.profit === null ? '—' : `${positive && summary.profit > 0 ? '+' : ''}${money(summary.profit)}`}</Text>
-          <Text style={styles.cardHint}>Gelir − ürün maliyeti</Text></View>
+        </View>
       </View>
       {summary.expense === null && <Text style={styles.costWarning}>Bazı ürünlerin alış fiyatı eksik. Maliyet ve brüt kâr hesaplanamıyor.</Text>}
-      <Text style={styles.costNote}>Geçmiş satışların maliyeti güncel alış fiyatlarıyla hesaplanır; brüt kâr tahminidir. Kira ve maaş gibi giderler dahil değildir.</Text>
       <SalesChart key={period} points={summary.points} period={period} start={summary.start} />
       {summary.transactionCount === 0 && <Text style={styles.emptyText}>Seçilen dönemde tamamlanmış satış yok.</Text>}
       <Text style={styles.summaryTitle}>Satış Özeti</Text>
@@ -218,7 +216,6 @@ const styles = StyleSheet.create({
   statusText: { color: MUTED, textAlign: 'center' },
   retryText: { color: BLUE, fontWeight: '700', marginTop: 10 },
   costWarning: { color: '#A45B12', fontSize: 12, marginTop: 10 },
-  costNote: { color: MUTED, fontSize: 11, marginTop: 10, lineHeight: 16 },
   emptyText: { color: MUTED, textAlign: 'center', marginTop: 10 },
   title: { color: INK, ...Typography.pageTitle, marginBottom: 13 },
   segmented: { height: 43, borderRadius: 12, backgroundColor: '#E9EEF6', padding: 3, flexDirection: 'row', alignItems: 'center' },
@@ -230,16 +227,15 @@ const styles = StyleSheet.create({
   dateRow: { marginTop: 15, marginBottom: 15, flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 20 },
   dateText: { color: INK, ...Typography.helper, flex: 1 },
   dateAside: { color: MUTED, ...Typography.helper },
-  revenueCard: { backgroundColor: '#FFFFFF', borderColor: '#D9E8FF', borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, paddingTop: 15, paddingBottom: 14, shadowColor: '#3766A8', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.07, shadowRadius: 8, elevation: 2 },
+  revenueCard: { backgroundColor: '#FFFFFF', borderColor: '#D9E8FF', borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, paddingTop: 15, paddingBottom: 16, shadowColor: '#3766A8', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.07, shadowRadius: 8, elevation: 2 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cardLabel: { color: '#586B86', fontSize: 16, fontWeight: '600' },
   periodBadge: { color: BLUE, backgroundColor: '#EDF4FF', fontSize: 12, fontWeight: '600', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 5, overflow: 'hidden' },
-  revenueValue: { color: BLUE, ...Typography.primaryAmount, marginTop: 4 },
-  cardHint: { color: '#77859B', ...Typography.helper, marginTop: 5 },
+  revenueValue: { color: BLUE, ...Typography.primaryAmount, marginTop: 6 },
   financialRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
-  smallCard: { flex: 1, minWidth: 0, backgroundColor: '#FFFFFF', borderRadius: 13, paddingHorizontal: 12, paddingTop: 13, paddingBottom: 12, minHeight: 102 },
-  smallValue: { color: INK, ...Typography.secondaryAmount, marginTop: 7 },
-  chartCard: { backgroundColor: '#FFFFFF', borderRadius: 15, marginTop: 16, paddingHorizontal: 14, paddingTop: 16, paddingBottom: 12 },
+  smallCard: { flex: 1, minWidth: 0, backgroundColor: '#FFFFFF', borderRadius: 13, paddingHorizontal: 13, paddingVertical: 14, minHeight: 78 },
+  smallValue: { color: INK, ...Typography.secondaryAmount, marginTop: 6 },
+  chartCard: { backgroundColor: '#FFFFFF', borderRadius: 15, marginTop: 14, paddingHorizontal: 14, paddingTop: 16, paddingBottom: 12 },
   chartHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionTitle: { color: INK, ...Typography.sectionTitle },
   chartPeriod: { color: MUTED, fontSize: 12 },

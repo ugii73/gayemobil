@@ -1,3 +1,4 @@
+import { LOW_STOCK_THRESHOLD } from '@/data/stock-products';
 import { supabase } from '@/lib/supabase';
 
 const TIME_ZONE = 'Europe/Istanbul';
@@ -21,7 +22,7 @@ type ProductNameRow = { id: string | number; name: string | null; display_name: 
 
 export type RecentSaleItem = { name: string; quantity: number; unitPrice: number | null };
 export type RecentSale = { id: string; soldAt: string; totalAmount: number; items: RecentSaleItem[] };
-export type HomeData = { today: Date; revenue: number; saleCount: number; productCount: number; recentSales: RecentSale[] };
+export type HomeData = { today: Date; revenue: number; saleCount: number; criticalStockCount: number; recentSales: RecentSale[] };
 
 const dateParts = (date: Date) => new Intl.DateTimeFormat('en-US', {
   timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -120,12 +121,16 @@ async function getRecentSales(): Promise<RecentSale[]> {
 
 export async function getHomeData(now = new Date()): Promise<HomeData> {
   const { start, end } = istanbulDayRange(now);
-  const [daily, productCountResult, recentSales] = await Promise.all([
+  const [daily, criticalStockResult, recentSales] = await Promise.all([
     getTodaySales(start, end),
-    supabase.from('products').select('id', { count: 'exact', head: true }).eq('is_active', true),
+    supabase
+      .from('products')
+      .select('id', { count: 'exact', head: true })
+      .eq('is_active', true)
+      .lte('stock_quantity', LOW_STOCK_THRESHOLD),
     getRecentSales(),
   ]);
-  if (productCountResult.error) throw productCountResult.error;
-  if (productCountResult.count === null) throw new Error('Aktif ürün sayısı okunamadı.');
-  return { today: now, ...daily, productCount: productCountResult.count, recentSales };
+  if (criticalStockResult.error) throw criticalStockResult.error;
+  if (criticalStockResult.count === null) throw new Error('Kritik stok sayısı okunamadı.');
+  return { today: now, ...daily, criticalStockCount: criticalStockResult.count, recentSales };
 }

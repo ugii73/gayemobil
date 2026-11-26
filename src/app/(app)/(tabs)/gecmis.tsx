@@ -156,7 +156,6 @@ export default function HistoryScreen() {
   return <SafeAreaView edges={['top', 'left', 'right']} style={styles.safeArea}>
     <View style={styles.header}>
       <Text style={styles.title}>Geçmiş</Text>
-      <Text style={styles.subtitle}>Satış ve stok hareketleri</Text>
       <View style={styles.searchBox}>
         <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} size={23} tintColor="#59667E" />
         <TextInput accessibilityLabel="Ürün adı veya barkod ara" placeholder="Ürün adı veya barkod ara..."
@@ -199,8 +198,7 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: '#F7F9FC' },
   header: { paddingHorizontal: 17, paddingTop: 20 },
   title: { color: '#080C18', ...Typography.pageTitle },
-  subtitle: { color: '#59667E', fontSize: 17, marginTop: 1 },
-  searchBox: { height: 51, flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: '#FFFFFF', borderColor: '#E1E6EF', borderWidth: 1, borderRadius: 15, paddingHorizontal: 15, marginTop: 18, shadowColor: '#34425C', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 5, elevation: 2 },
+  searchBox: { height: 51, flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: '#FFFFFF', borderColor: '#E1E6EF', borderWidth: 1, borderRadius: 15, paddingHorizontal: 15, marginTop: 14, shadowColor: '#34425C', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 5, elevation: 2 },
   searchInput: { flex: 1, minWidth: 0, height: '100%', color: '#080C18', fontSize: 16 },
   clearButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   filters: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 7, marginTop: 16, marginBottom: 11 },
