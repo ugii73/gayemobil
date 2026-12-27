@@ -1,56 +1,51 @@
-   # Welcome to your Expo app 👋
+# Gaye Oyuncak - Barkod ve Stok Yönetim Sistemi (Mobil Uygulama)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Bu repository, Dokuz Eylül Üniversitesi Yönetim Bilişim Sistemleri Bölümü **Bilişim Sistemleri Analizi ve Tasarımı** dersi kapsamında (Danışman: Prof. Dr. Yılmaz Gökşen), Denizli'de faaliyet gösteren **Gaye Oyuncak** işletmesi için geliştirilen **Barkod ve Stok Yönetim Sistemi** projesinin mobil uygulama sürümünü içermektedir.
 
-## Get started
+## Problem
 
-1. Install dependencies
+Gaye Oyuncak, oyuncak, cüzdan ve kemer gibi ürünlerin perakende satışını yapan bir işletmedir. Projede ele alınan temel sorun, ürünlerin üzerindeki fiyat etiketlerinin zaman içinde eski kalması ve enflasyon nedeniyle güncelliğini yitirmesidir. Bu durum, satış sırasında güncel olmayan fiyatların kullanılmasına ve işletmenin zararına satış yapmasına yol açabilmektedir.
 
-   ```bash
-   npm install
-   ```
+## Önerilen Çözüm
 
-2. Start the app
+Bu sorunu çözmek amacıyla ürünlerin üzerine fiyat etiketi yerine **barkod** yapıştırılması ve gerektiğinde barkod okutularak güncel fiyata anında erişilmesi hedeflenmiştir. Bu yaklaşım, birbiriyle senkronize çalışan üç temel bileşen üzerine kurulmuştur:
 
-   ```bash
-   npx expo start
-   ```
+- **Web Tabanlı Yönetim Paneli:** Stok takibi, ürün ekleme, fiyat güncelleme, azalan/tükenen stok göstergeleri, satış geçmişi ve gelir-gider kayıtları üzerinden grafik analizleri.
+- **Mobil Uygulama (Bu Repo):** Sahada kolay kullanım için tasarlanmış barkod okuyucu, güncel fiyat görüntüleme, satış kaydı ve salt okunur özet ekranları.
+- **Bulut Veritabanı (Supabase):** Web ve mobil uygulamaların gerçek zamanlı ve senkronize çalışmasını sağlayan ortak veri katmanı. Ürün isimleri, barkodlar, alış/satış fiyatları ve stok adetleri gibi ham veriler doğrudan işletme sahibinden temin edilmiştir; satış ID'si ve satış tarihi gibi türetilmiş veriler sistem tarafından üretilmektedir.
 
-In the output, you'll find options to open the app in a
+## Mobil Uygulamanın Kapsamı
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Mobil uygulama, yönetim paneline kıyasla daha sade ve hızlı kullanım odağıyla geliştirilmiştir:
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- **Barkod Okutma ve Satış:** Kameradan barkod okutarak (EAN-13, EAN-8, UPC-A, CODE-128) veya gerektiğinde manuel girişle ürünün güncel fiyatına ulaşma ve satış kaydı oluşturma. Yapılan her satış veritabanına iletilerek stok miktarına ve ciroya anında yansır.
+- **Ana Sayfa:** Günlük ciro özeti ve son satışların takibi.
+- **Stok Listesi:** Ürün adı, stok kodu veya barkodla arama; stokta, azalan ve tükenen ürün filtreleri ile ürün detay görüntüleme.
+- **Ciro Ekranı:** Günlük, haftalık ve aylık dönemlerde satış grafiği görüntüleme.
+- **İşlem Geçmişi:** Tarih aralığı ve işlem türüne göre filtrelenebilir satış geçmişi.
+- **Kimlik Doğrulama:** Supabase Auth ile güvenli oturum açma ve kapatma.
 
-## Get a fresh project
+## Kullanılan Teknolojiler
 
-When you're ready, run:
+- React Native & Expo (`expo-router`, `expo-camera`, `expo-symbols`, `react-native-reanimated`)
+- TypeScript
+- Supabase (PostgreSQL, Auth, Row Level Security, RPC)
+- AsyncStorage
+- EAS Build (Android)
 
-```bash
-npm run reset-project
-```
+## Proje Ekibi ve İş Bölümü
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Ekip içinde her alan birbiriyle bağlantılı olduğu için şeffaflık ve düzenli iletişim esas alınmış; geliştirme sürecinde karşılaşılan problemlere ortak kararlarla çözüm üretilen çevik bir çalışma yöntemi benimsenmiştir.
 
-### Other setup steps
+- **Uygar Gökay Selçuk:** Mobil uygulama geliştirme
+- **Mustafa Tuna Özen:** Web uygulaması geliştirme ([Web Uygulaması / GitHub Linki])
+- **Özberk Öz:** Veritabanı tasarımı ve yönetimi
+- **Ömer Eskin:** İşletme ile iletişim ve ekip içi koordinasyon
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Geliştirme, kod inceleme ve dokümantasyon süreçlerinde destek araçları olarak **ChatGPT (GPT)** ve **Gemini** kullanılmıştır.
 
-## Learn more
+## Lisans
 
-To learn more about developing your project with Expo, look at the following resources:
+Tüm Hakları Saklıdır (All Rights Reserved) - `Copyright (c) 2026 Uygar (ugii73)`.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Bu repository yalnızca portföy ve kod inceleme amacıyla public olarak paylaşılmaktadır. Yazarın önceden yazılı izni olmadan kopyalanamaz, değiştirilemez, dağıtılamaz veya ticari/ticari olmayan amaçlarla kullanılamaz. Detaylar için [LICENSE](LICENSE) dosyasına bakabilirsiniz.
