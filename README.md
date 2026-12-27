@@ -38,7 +38,7 @@ Mobil uygulama, yönetim paneline kıyasla daha sade ve hızlı kullanım odağ�
 Ekip içinde her alan birbiriyle bağlantılı olduğu için şeffaflık ve düzenli iletişim esas alınmış; geliştirme sürecinde karşılaşılan problemlere ortak kararlarla çözüm üretilen çevik bir çalışma yöntemi benimsenmiştir.
 
 - **Uygar Gökay Selçuk:** Mobil uygulama geliştirme
-- **Mustafa Tuna Özen:** Web uygulaması geliştirme ([Web Uygulaması / GitHub Linki])
+- **Mustafa Tuna Özen:** Web uygulaması geliştirme ([Gaye Oyuncak Web Uygulaması](https://github.com/mustafatunaa/gaye-oyuncak))
 - **Özberk Öz:** Veritabanı tasarımı ve yönetimi
 - **Ömer Eskin:** İşletme ile iletişim ve ekip içi koordinasyon
 
